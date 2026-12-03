@@ -1,7 +1,6 @@
 local alert = {}
 
 local hyperAlert = nil
-local hyperQAlert = nil
 local hyperTAlert = nil
 
 -- alert 스타일 받아오기
@@ -12,11 +11,6 @@ end
 
 function alert.showHyperAlert()
   hyperAlert = hs.alert.show("❇️ Hyper", alertStyle, hs.screen.primaryScreen(), 'indefinite')
-end
-
-function alert.showHyperQAlert()
-  hs.alert.closeSpecific(hyperAlert)
-  hyperQAlert = hs.alert.show("❇️ Hyper 🟩", alertStyle, hs.screen.primaryScreen(), 'indefinite')
 end
 
 function alert.showHyperTAlert()
@@ -36,11 +30,6 @@ function alert.closeHyperAlert()
     hs.alert.closeSpecific(hyperAlert)
     -- hs.alert.closeAll(0.3)
     hyperAlert = nil
-  end
-  if hyperQAlert then
-    hs.alert.closeSpecific(hyperQAlert)
-    hyperQAlert = nil
-    -- alert.showHyperAlert()
   end
 end
 

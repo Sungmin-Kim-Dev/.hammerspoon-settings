@@ -19,7 +19,6 @@ workMacro.styleSetup(alertStyle)
 
 -- 하이퍼 키 알림
 hs.urlevent.bind("showhyperalert", alert.showHyperAlert)
-hs.urlevent.bind("showhyperqalert", alert.showHyperQAlert)
 hs.urlevent.bind("closehyperalert", alert.closeHyperAlert)
 hs.urlevent.bind("showhypertalert", alert.showHyperTAlert)
 hs.urlevent.bind("closehypertalert", alert.closeHyperTAlert)

@@ -35,8 +35,7 @@ open -g hammerspoon://toggleworkmacros
 | URL 이벤트 | 동작 |
 | --- | --- |
 | `showhyperalert` | 기본 Hyper 알림을 표시합니다. |
-| `showhyperqalert` | Q 레이어 알림을 표시합니다. |
-| `closehyperalert` | 기본 Hyper 및 Q 레이어 알림을 닫습니다. |
+| `closehyperalert` | 기본 Hyper 알림을 닫습니다. |
 | `showhypertalert` | 현재 Karabiner 키맵의 J 편집 레이어 알림을 표시합니다. |
 | `closehypertalert` | J 편집 레이어 알림을 닫습니다. |
 | `toggleworkmacros` | 작업 매크로를 켜거나 끕니다. |
