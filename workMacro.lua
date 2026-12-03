@@ -43,21 +43,4 @@ function workMacro.toggleWorkMacros(workHotkeys)
   workMacro.updateWorkMacroMenubar(workMacroEnabled)
 end
 
--- -- 매크로 토글 함수
--- function workMacro.toggleWorkMacros(workHotkeys)
---   if workMacroEnabled then
---     for _, hotkey in ipairs(workHotkeys) do
---       hotkey:disable()
---     end
---     workMacroEnabled = false
---   else
---     for _, hotkey in ipairs(workHotkeys) do
---       hotkey:enable()
---     end
---     workMacroEnabled = true
---   end
---   showWorkMacroAlert(workMacroEnabled)
---   workMacro.updateWorkMacroMenubar(workMacroEnabled)
--- end
-
 return workMacro

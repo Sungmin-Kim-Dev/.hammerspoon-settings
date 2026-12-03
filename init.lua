@@ -18,11 +18,11 @@ alert.styleSetup(alertStyle)
 workMacro.styleSetup(alertStyle)
 
 -- 하이퍼 키 알림
-hs.urlevent.bind("showHyperAlert", alert.showHyperAlert)
-hs.urlevent.bind("showHyperQAlert", alert.showHyperQAlert)
-hs.urlevent.bind("closeHyperAlert", alert.closeHyperAlert)
-hs.urlevent.bind("showHyperTAlert", alert.showHyperTAlert)
-hs.urlevent.bind("closeHyperTAlert", alert.closeHyperTAlert)
+hs.urlevent.bind("showhyperalert", alert.showHyperAlert)
+hs.urlevent.bind("showhyperqalert", alert.showHyperQAlert)
+hs.urlevent.bind("closehyperalert", alert.closeHyperAlert)
+hs.urlevent.bind("showhypertalert", alert.showHyperTAlert)
+hs.urlevent.bind("closehypertalert", alert.closeHyperTAlert)
 
 -- workMacro 시작
 -- 매크로 핫키 객체를 저장할 테이블
@@ -30,13 +30,14 @@ local workHotkeys = {hs.hotkey.bind({}, "`", macroFunctions.openDict):disable(),
                      hs.hotkey.bind({"shift"}, "`", macroFunctions.searchDict):disable(),
                      hs.hotkey.bind({"cmd"}, ";", macroFunctions.googleSearch):disable()}
 
--- Hyper+W 키를 눌렀을 때 매크로 토글
-hs.urlevent.bind("toggleWorkMacros", function()
+local function toggleWorkMacros()
   workMacro.toggleWorkMacros(workHotkeys)
-end)
+end
+
+-- Hyper+W와 매크로패드 F13으로 매크로 토글
+hs.urlevent.bind("toggleworkmacros", toggleWorkMacros)
+hs.hotkey.bind({}, "f13", toggleWorkMacros)
 -- 메뉴바 로딩 시 실행
 workMacro.updateWorkMacroMenubar(false)
 -- 메뉴바 클릭시 토글
-workMacro.workMacroMenubar:setClickCallback(function()
-  workMacro.toggleWorkMacros(workHotkeys)
-end)
+workMacro.workMacroMenubar:setClickCallback(toggleWorkMacros)
