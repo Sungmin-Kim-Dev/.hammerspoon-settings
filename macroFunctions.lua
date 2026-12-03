@@ -1,112 +1,136 @@
 local macroFunctions = {}
--- 백틱 매크로 함수
--- Safari 열고 네이버 사전 탭으로 이동
-function macroFunctions.openDict()
-  local currentApp = hs.application.frontmostApplication():name()
+local safariBundleID = "com.apple.Safari"
+local pendingMacroTimer
 
-  if currentApp == "Safari" then
-    -- Safari일 경우 → 이전 앱으로 전환
-    -- cmd+tab 누름
+local function frontmostSafari()
+  local app = hs.application.frontmostApplication()
+  if app and app:bundleID() == safariBundleID then
+    return app
+  end
+end
+
+local function cancelPendingMacro()
+  if pendingMacroTimer then
+    pendingMacroTimer:stop()
+    pendingMacroTimer = nil
+  end
+end
+
+local function runAfter(delay, action)
+  pendingMacroTimer = hs.timer.doAfter(delay, function()
+    pendingMacroTimer = nil
+    action()
+  end)
+end
+
+-- 백틱: Safari의 사전 탭으로 전환하거나 이전 앱으로 돌아간다.
+function macroFunctions.openDict()
+  cancelPendingMacro()
+
+  if frontmostSafari() then
     hs.eventtap.event.newKeyEvent({"cmd"}, "tab", true):post()
     hs.eventtap.event.newKeyEvent({"cmd"}, "tab", false):post()
-    -- cmd 떼기 (정확하게 modifier 단독으로)
     hs.timer.doAfter(0.1, function()
       hs.eventtap.event.newKeyEvent("cmd", false):post()
     end)
+    return
+  end
 
-  else
-    -- Safari가 아닐 경우 → Safari 실행 후 Cmd+2
-    hs.application.launchOrFocus("Safari")
-    hs.timer.doAfter(0.5, function()
-      hs.eventtap.keyStroke({"cmd"}, "2")
+  if hs.application.launchOrFocusByBundleID(safariBundleID) then
+    runAfter(0.5, function()
+      local safari = frontmostSafari()
+      if safari then
+        hs.eventtap.keyStroke({"cmd"}, "2", nil, safari)
+      end
     end)
   end
 end
 
--- 시프트+백틱 매크로:
--- Cmd+C -> 사파리 활성화 -> 두 번째 탭 -> 'a' 입력 후 백스페이스 -> Cmd+V
+local function submitSearch(safari, copiedCount)
+  if not frontmostSafari() or hs.pasteboard.changeCount() ~= copiedCount then
+    return
+  end
+
+  hs.eventtap.keyStroke({"cmd"}, "v", nil, safari)
+  if frontmostSafari() then
+    hs.eventtap.keyStroke({}, "return", nil, safari)
+  end
+end
+
+local function searchSelection(copyDelay, steps)
+  cancelPendingMacro()
+
+  local source = hs.application.frontmostApplication()
+  if not source then
+    return
+  end
+
+  local previousCount = hs.pasteboard.changeCount()
+  hs.eventtap.keyStroke({"cmd"}, "c", nil, source)
+
+  runAfter(copyDelay, function()
+    local current = hs.application.frontmostApplication()
+    local copiedCount = hs.pasteboard.changeCount()
+    if not current or current:pid() ~= source:pid() or copiedCount == previousCount then
+      return
+    end
+
+    local text = hs.pasteboard.getContents()
+    if not text or text == "" or not hs.application.launchOrFocusByBundleID(safariBundleID) then
+      return
+    end
+
+    local function runStep(index)
+      local step = steps[index]
+      if not step then
+        return
+      end
+
+      runAfter(step.delay, function()
+        local safari = frontmostSafari()
+        if not safari or hs.pasteboard.changeCount() ~= copiedCount then
+          return
+        end
+
+        step.action(safari, copiedCount)
+        runStep(index + 1)
+      end)
+    end
+
+    runStep(1)
+  end)
+end
+
+local dictionarySteps = {
+  {delay = 0.5, action = function(safari)
+    hs.eventtap.keyStroke({"cmd"}, "2", nil, safari)
+  end},
+  -- 사전 탭에서 기존의 'a' 입력 및 삭제 순서를 유지한다.
+  {delay = 0.5, action = function(safari)
+    hs.eventtap.keyStrokes("a", safari)
+  end},
+  {delay = 0.2, action = function(safari)
+    hs.eventtap.keyStroke({}, "delete", nil, safari)
+  end},
+  {delay = 0.3, action = submitSearch}
+}
+
+local googleSteps = {
+  {delay = 0.5, action = function(safari)
+    hs.eventtap.keyStroke({"cmd"}, "3", nil, safari)
+  end},
+  {delay = 0.2, action = function(safari, copiedCount)
+    hs.eventtap.keyStroke({"cmd"}, "l", nil, safari)
+    submitSearch(safari, copiedCount)
+  end}
+}
+
 function macroFunctions.searchDict()
-  local steps = {}
-
-  -- 단계 정의
-  steps[1] = function()
-    -- 복사
-    hs.eventtap.keyStroke({"cmd"}, "c")
-    hs.timer.doAfter(0.3, function()
-      steps[2]()
-    end)
-  end
-
-  steps[2] = function()
-    -- 사파리 활성화
-    hs.application.launchOrFocus("Safari")
-    hs.timer.doAfter(0.5, function()
-      steps[3]()
-    end)
-  end
-
-  steps[3] = function()
-    -- 두 번째 탭으로 이동
-    hs.eventtap.keyStroke({"cmd"}, "2")
-    hs.timer.doAfter(0.3, function()
-      steps[4]()
-    end)
-  end
-
-  steps[4] = function()
-    -- 'a' 입력
-    hs.eventtap.keyStrokes("a")
-    hs.timer.doAfter(0.2, function()
-      steps[5]()
-    end)
-  end
-
-  steps[5] = function()
-    -- 백스페이스로 삭제
-    hs.eventtap.keyStroke({}, "delete")
-    hs.timer.doAfter(0.3, function()
-      steps[6]()
-    end)
-  end
-
-  steps[6] = function()
-    -- 붙여넣기 및 검색 실행
-    hs.eventtap.keyStroke({"cmd"}, "v")
-    hs.eventtap.keyStroke({}, "return")
-  end
-
-  -- 시작
-  steps[1]()
+  searchSelection(0.3, dictionarySteps)
 end
 
--- 검색 수행 함수
-local function performSearch()
-  -- Safari의 3번째 탭으로 이동 (Safari에서는 Command+숫자로 탭 전환)
-  hs.eventtap.keyStroke({"cmd"}, "3")
-
-  -- 약간의 지연 후 검색 실행
-  hs.timer.doAfter(0.2, function()
-    -- 주소 표시줄 선택 (Ctrl+L)
-    hs.eventtap.keyStroke({"cmd"}, "l")
-
-    -- 새 검색어 붙여넣기 (Command+V)
-    hs.eventtap.keyStroke({"cmd"}, "v")
-
-    -- Enter 입력하여 검색 실행
-    hs.eventtap.keyStroke({}, "return")
-  end)
-end
-
--- 선택한 텍스트로 구글 검색
 function macroFunctions.googleSearch()
-  -- 현재 선택된 텍스트 복사
-  hs.eventtap.keyStroke({"cmd"}, "c")
-  -- 복사된 텍스트가 클립보드에 들어갈 시간을 주기 위해 약간 지연
-  hs.timer.doAfter(0.1, function()
-    -- Safari 앱 활성화
-    hs.application.launchOrFocus("Safari")
-    hs.timer.doAfter(0.5, performSearch)
-  end)
+  searchSelection(0.1, googleSteps)
 end
 
 return macroFunctions
