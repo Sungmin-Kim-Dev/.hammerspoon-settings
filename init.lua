@@ -20,8 +20,9 @@ workMacro.styleSetup(alertStyle)
 -- 하이퍼 키 알림
 hs.urlevent.bind("showhyperalert", alert.showHyperAlert)
 hs.urlevent.bind("closehyperalert", alert.closeHyperAlert)
-hs.urlevent.bind("showhypertalert", alert.showHyperTAlert)
-hs.urlevent.bind("closehypertalert", alert.closeHyperTAlert)
+-- Karabiner에서 사용하는 기존 URL 이름을 유지한다.
+hs.urlevent.bind("showhypertalert", alert.showHyperJAlert)
+hs.urlevent.bind("closehypertalert", alert.closeHyperJAlert)
 
 -- workMacro 시작
 -- 매크로 핫키 객체를 저장할 테이블
